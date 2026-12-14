@@ -1,0 +1,27 @@
+# ============================================================
+#  Convertisseur d'Unités IA — Projet Mistral Studio
+#  App full-stack : frontend web + API FastAPI + Agent IA
+# ============================================================
+
+name: convertisseur-unites-ia
+description: >
+  Convertisseur d'unités universel avec agent IA conversationnel.
+  Frontend web statique, API FastAPI exposant les conversions,
+  et agent Mistral capable de convertir et d'expliquer en langage naturel.
+version: 1.0.0
+
+capabilities:
+  - type: frontend
+    path: apps/web
+    description: Interface web du convertisseur + chat avec l'agent
+  - type: api
+    path: apps/api
+    description: API FastAPI — endpoints /convert et /chat
+  - type: agent
+    path: agents
+    description: Agent Mistral avec outils de conversion d'unités
+
+# La cible de déploiement est enregistrée dans mistral.json
+# après le premier `mistral deploy`
+deployment:
+  target: mistral-studio

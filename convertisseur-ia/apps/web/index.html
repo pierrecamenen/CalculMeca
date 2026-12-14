@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Convertisseur d'Unités IA — Propulsé par Mistral</title>
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --accent: #f59e0b;
+            --bg: #0f172a;
+            --card-bg: #1e293b;
+            --chat-bg: #0b1120;
+            --text: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --border: #334155;
+            --radius: 16px;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            padding: 1.5rem 1rem;
+        }
+        .container { max-width: 1100px; margin: 0 auto; }
+
+        header { text-align: center; margin-bottom: 1.5rem; }
+        header h1 {
+            font-size: 2rem;
+            background: linear-gradient(135deg, #818cf8, #c084fc, #f472b6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        header .badge {
+            display: inline-block;
+            margin-top: 0.4rem;
+            padding: 0.25rem 0.8rem;
+            background: rgba(245, 158, 11, 0.15);
+            border: 1px solid rgba(245, 158, 11, 0.4);
+            color: var(--accent);
+            border-radius: 50px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 0.5rem;
+            justify-content: center;
+            margin-bottom: 1.2rem;
+        }
+        .tab-btn {
+            padding: 0.6rem 1.5rem;
+            border: 1px solid var(--border);
+            background: var(--card-bg);
+            color: var(--text-secondary);
+            border-radius: 50px;
+            cursor: pointer;
+            font-size: 0.95rem;
+            transition: all 0.2s;
+        }
+        .tab-btn.active {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: white;
+        }
+
+        .panel { display: none; }
+        .panel.active { display: block; }
+
+        /* ===== Convertisseur ===== */
+        .categories {
+            display: flex; flex-wrap: wrap; gap: 0.4rem;
+            justify-content: center; margin-bottom: 1rem;
+        }
+        .cat-btn {
+            padding: 0.45rem 0.9rem;
+            border: 1px solid var(--border);
+            background: var(--card-bg);
+            color: var(--text-secondary);
+            border-radius: 50px;
+            cursor: pointer;
+            font-size: 0.82rem;
+            transition: all 0.2s;
+        }
+        .cat-btn.active { background: var(--primary); border-color: var(--primary); color: white; }
+        .converter-card {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            padding: 1.5rem;
+            border: 1px solid var(--border);
+        }
+        .converter-row { display: flex; align-items: flex-end; gap: 0.8rem; margin-bottom: 0.8rem; }
+        .field { flex: 1; display: flex; flex-direction: column; gap: 0.3rem; }
+        .field label { font-size: 0.72rem; color: var(--text-secondary); text-transform: uppercase; }
+        .field input, .field select {
+            padding: 0.75rem 0.9rem;
+            border: 1px solid var(--border);
+            background: var(--bg);
+            color: var(--text);
+            border-radius: 10px;
+            font-size: 1rem;
+            outline: none;
+            width: 100%;
+        }
+        .field input:focus, .field select:focus { border-color: var(--primary); }
+        .swap-btn {
+            background: var(--primary); border: none; color: white;
+            width: 40px; height: 40px; border-radius: 50%;
+            cursor: pointer; font-size: 1.1rem; flex-shrink: 0;
+            transition: transform 0.2s;
+        }
+        .swap-btn:hover { transform: rotate(180deg); }
+        .result-box {
+            padding: 1rem;
+            background: rgba(99, 102, 241, 0.1);
+            border: 1px solid rgba(99, 102, 241, 0.3);
+            border-radius: 10px;
+            text-align: center;
+            font-size: 1.2rem;
+            min-height: 54px;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .result-box .value { color: #a5b4fc; font-weight: 700; }
+        .quick-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+            gap: 0.4rem;
+            margin-top: 1rem;
+        }
+        .quick-item {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 0.5rem 0.7rem;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+        .quick-item:hover { border-color: var(--primary); }
+        .quick-item .q-val { color: #a5b4fc; font-weight: 600; }
+
+        /* ===== Chat IA ===== */
+        .chat-card {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            border: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            height: 560px;
+            overflow: hidden;
+        }
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 1rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.7rem;
+            background: var(--chat-bg);
+        }
+        .msg {
+            max-width: 80%;
+            padding: 0.7rem 1rem;
+            border-radius: 14px;
+            font-size: 0.92rem;
+            line-height: 1.5;
+            white-space: pre-wrap;
+        }
+        .msg.user {
+            align-self: flex-end;
+            background: var(--primary);
+            color: white;
+            border-bottom-right-radius: 4px;
+        }
+        .msg.bot {
+            align-self: flex-start;
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-bottom-left-radius: 4px;
+        }
+        .msg.bot .conv-highlight {
+            display: inline-block;
+            background: rgba(99, 102, 241, 0.2);
+            color: #a5b4fc;
+            padding: 0.1rem 0.5rem;
+            border-radius: 6px;
+            font-weight: 600;
+            font-family: monospace;
+        }
+        .msg.loading { opacity: 0.6; font-style: italic; }
+        .chat-input-row {
+            display: flex;
+            gap: 0.5rem;
+            padding: 0.8rem;
+            border-top: 1px solid var(--border);
+            background: var(--card-bg);
+        }
+        .chat-input-row input {
+            flex: 1;
+            padding: 0.75rem 1rem;
+            border: 1px solid var(--border);
+            background: var(--bg);
+            color: var(--text);
+            border-radius: 10px;
+            font-size: 0.95rem;
+            outline: none;
+        }
+        .chat-input-row input:focus { border-color: var(--primary); }
+        .chat-input-row button {
+            padding: 0.75rem 1.3rem;
+            background: var(--primary);
+            border: none;
+            color: white;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 0.95rem;
+            font-weight: 600;
+            transition: background 0.2s;
+        }
+        .chat-input-row button:hover { background: var(--primary-dark); }
+        .chat-input-row button:disabled { opacity: 0.5; cursor: not-allowed; }
+        .suggestions {
+            display: flex; flex-wrap: wrap; gap: 0.4rem;
+            padding: 0 0.8rem 0.6rem;
+        }
+        .suggestions button {
+            padding: 0.35rem 0.7rem;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            color: var(--text-secondary);
+            border-radius: 50px;
+            cursor: pointer;
+            font-size: 0.78rem;
+            transition: all 0.15s;
+        }
+        .suggestions button:hover { border-color: var(--primary); color: var(--text); }
+
+        footer {
+            margin-top: 1.5rem;
+            text-align: center;
+            color: var(--text-secondary);
+            font-size: 0.78rem;
+        }
+
+        @media (max-width: 640px) {
+            .converter-row { flex-direction: column; align-items: stretch; }
+            .swap-btn { align-self: center; transform: rotate(90deg); }
+            .msg { max-width: 90%; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>⚡ Convertisseur d'Unités IA</h1>
+            <span class="badge">🤖 Propulsé par Mistral AI — Studio</span>
+        </header>
+
+        <div class="tabs">
+            <button class="tab-btn active" data-tab="convertisseur">🧮 Convertisseur</button>
+            <button class="tab-btn" data-tab="chat">💬 Chat avec l'IA</button>
+        </div>
+
+        <!-- ===== PANEL CONVERTISSEUR ===== -->
+        <div class="panel active" id="panel-convertisseur">
+            <div class="categories" id="categories"></div>
+            <div class="converter-card">
+                <div class="converter-row">
+                    <div class="field">
+                        <label>Valeur</label>
+                        <input type="number" id="inputValue" value="1" step="any">
+                    </div>
+                    <div class="field">
+                        <label>De</label>
+                        <select id="fromUnit"></select>
+                    </div>
+                    <button class="swap-btn" id="swapBtn" title="Inverser">⇅</button>
+                    <div class="field">
+                        <label>Vers</label>
+                        <select id="toUnit"></select>
+                    </div>
+                </div>
+                <div class="result-box">
+                    <span class="value" id="resultValue">—</span>
+                </div>
+                <div class="quick-grid" id="quickGrid"></div>
+            </div>
+        </div>
+
+        <!-- ===== PANEL CHAT IA ===== -->
+        <div class="panel" id="panel-chat">
+            <div class="chat-card">
+                <div class="chat-messages" id="chatMessages">
+                    <div class="msg bot">
+                        Bonjour ! Je suis <strong>Convertisseur IA</strong>, votre assistant expert en conversion d'unités. 🤖<br><br>
+                        Posez-moi n'importe quelle question :<br>
+                        • "Convertis 100 km en miles"<br>
+                        • "Combien font 72°F en °C ?"<br>
+                        • "Quelle est la vitesse de 300 km/h en nœuds ?"
+                    </div>
+                </div>
+                <div class="suggestions" id="suggestions">
+                    <button data-q="Convertis 100 kilomètres en miles">100 km → miles</button>
+                    <button data-q="Combien fait 72 degrés Fahrenheit en Celsius ?">72°F → °C</button>
+                    <button data-q="Convertis 5 litres en gallons US">5 L → gal</button>
+                    <button data-q="Quelle est la vitesse de 300 km/h en nœuds ?">300 km/h → nœuds</button>
+                    <button data-q="Convertis 1 tonne en livres">1 t → lb</button>
+                </div>
+                <div class="chat-input-row">
+                    <input type="text" id="chatInput" placeholder="Posez votre question de conversion..." autocomplete="off">
+                    <button id="chatSend">Envoyer</button>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            Convertisseur d'Unités IA — Déployé sur Mistral Studio — 2026
+        </footer>
+    </div>
+
+    <script>
+        // ============ ONGLETS ============
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+                btn.classList.add('active');
+                document.getElementById('panel-' + btn.dataset.tab).classList.add('active');
+            });
+        });
+
+        // ============ CONVERTISSEUR (identique à la V1) ============
+        const CATEGORIES = {
+            longueur: { nom: "📏 Longueur", unites: { mm:{f:0.001}, cm:{f:0.01}, m:{f:1}, km:{f:1000}, in:{f:0.0254}, ft:{f:0.3048}, yd:{f:0.9144}, mi:{f:1609.344} } },
+            masse: { nom: "⚖️ Masse", unites: { mg:{f:0.000001}, g:{f:0.001}, kg:{f:1}, t:{f:1000}, oz:{f:0.028349523125}, lb:{f:0.45359237} } },
+            temperature: { nom: "🌡️ Température", unites: { c:{f:1}, f:{f:1}, k:{f:1} } },
+            volume: { nom: "🧪 Volume", unites: { ml:{f:0.001}, l:{f:1}, m3:{f:1000}, gal:{f:3.785411784}, pt:{f:0.473176473}, floz:{f:0.0295735295625} } },
+            surface: { nom: "📐 Surface", unites: { cm2:{f:0.0001}, m2:{f:1}, km2:{f:1000000}, ha:{f:10000}, acre:{f:4046.8564224}, ft2:{f:0.09290304} } },
+            vitesse: { nom: "🚀 Vitesse", unites: { mps:{f:1}, kmh:{f:1/3.6}, mph:{f:0.44704}, kn:{f:0.514444444} } },
+            temps: { nom: "⏱️ Temps", unites: { ms:{f:0.001}, s:{f:1}, min:{f:60}, h:{f:3600}, j:{f:86400}, sem:{f:604800}, an:{f:31536000} } },
+            donnees: { nom: "💾 Données", unites: { o:{f:1}, ko:{f:1000}, mo:{f:1000000}, go:{f:1000000000}, to:{f:1000000000000}, kib:{f:1024}, mib:{f:1048576}, gib:{f:1073741824} } },
+            pression: { nom: "🔵 Pression", unites: { pa:{f:1}, kpa:{f:1000}, bar:{f:100000}, atm:{f:101325}, psi:{f:6894.757293168}, mmhg:{f:133.322387415} } },
+            energie: { nom: "🔋 Énergie", unites: { j:{f:1}, kj:{f:1000}, cal:{f:4.184}, kcal:{f:4184}, wh:{f:3600}, kwh:{f:3600000} } },
+        };
+
+        let categorieCourante = 'longueur';
+        const categoriesEl = document.getElementById('categories');
+        const fromUnitEl = document.getElementById('fromUnit');
+        const toUnitEl = document.getElementById('toUnit');
+        const inputValueEl = document.getElementById('inputValue');
+        const resultValueEl = document.getElementById('resultValue');
+        const quickGrid = document.getElementById('quickGrid');
+
+        function convertirTemp(v, de, vers) {
+            let c = de==='c' ? v : de==='f' ? (v-32)*5/9 : v-273.15;
+            return vers==='c' ? c : vers==='f' ? c*9/5+32 : c+273.15;
+        }
+        function convertir(v, de, vers, cat) {
+            if (cat === 'temperature') return convertirTemp(v, de, vers);
+            const c = CATEGORIES[cat];
+            return (v * c.unites[de].f) / c.unites[vers].f;
+        }
+        function formater(n) {
+            const a = Math.abs(n);
+            if (a !== 0 && (a >= 1e15 || a < 1e-10)) return n.toExponential(6);
+            if (a >= 1000) return n.toLocaleString('fr-FR', {maximumFractionDigits: 2});
+            if (a >= 1) return n.toLocaleString('fr-FR', {maximumFractionDigits: 6});
+            return n.toLocaleString('fr-FR', {maximumFractionDigits: 10});
+        }
+        function renderCategories() {
+            categoriesEl.innerHTML = '';
+            for (const [key, cat] of Object.entries(CATEGORIES)) {
+                const b = document.createElement('button');
+                b.className = 'cat-btn' + (key === categorieCourante ? ' active' : '');
+                b.textContent = cat.nom;
+                b.onclick = () => { categorieCourante = key; renderCategories(); renderUnites(); calculer(); };
+                categoriesEl.appendChild(b);
+            }
+        }
+        function renderUnites() {
+            const keys = Object.keys(CATEGORIES[categorieCourante].unites);
+            const fromVal = fromUnitEl.value;
+            fromUnitEl.innerHTML = ''; toUnitEl.innerHTML = '';
+            keys.forEach(k => {
+                const o1 = document.createElement('option'); o1.value = k; o1.textContent = k; fromUnitEl.appendChild(o1);
+                const o2 = document.createElement('option'); o2.value = k; o2.textContent = k; toUnitEl.appendChild(o2);
+            });
+            fromUnitEl.value = keys.includes(fromVal) ? fromVal : keys[0];
+            toUnitEl.value = keys[1] || keys[0];
+        }
+        function calculer() {
+            const v = parseFloat(inputValueEl.value);
+            if (isNaN(v)) { resultValueEl.textContent = 'Valeur invalide'; quickGrid.innerHTML=''; return; }
+            const r = convertir(v, fromUnitEl.value, toUnitEl.value, categorieCourante);
+            resultValueEl.textContent = `${formater(r)} ${toUnitEl.value}`;
+            renderQuick(v);
+        }
+        function renderQuick(v) {
+            quickGrid.innerHTML = '';
+            for (const k of Object.keys(CATEGORIES[categorieCourante].unites)) {
+                if (k === fromUnitEl.value) continue;
+                const r = convertir(v, fromUnitEl.value, k, categorieCourante);
+                const d = document.createElement('div');
+                d.className = 'quick-item';
+                d.innerHTML = `${formater(v)} ${fromUnitEl.value} = <span class="q-val">${formater(r)} ${k}</span>`;
+                d.onclick = () => { toUnitEl.value = k; calculer(); };
+                quickGrid.appendChild(d);
+            }
+        }
+        inputValueEl.addEventListener('input', calculer);
+        fromUnitEl.addEventListener('change', calculer);
+        toUnitEl.addEventListener('change', calculer);
+        document.getElementById('swapBtn').addEventListener('click', () => {
+            const t = fromUnitEl.value; fromUnitEl.value = toUnitEl.value; toUnitEl.value = t; calculer();
+        });
+        renderCategories(); renderUnites(); calculer();
+
+        // ============ CHAT IA ============
+        const chatMessages = document.getElementById('chatMessages');
+        const chatInput = document.getElementById('chatInput');
+        const chatSend = document.getElementById('chatSend');
+        let historique = [];
+
+        function addMsg(text, isUser, isLoading) {
+            const div = document.createElement('div');
+            div.className = 'msg ' + (isUser ? 'user' : 'bot') + (isLoading ? ' loading' : '');
+            div.innerHTML = text;
+            chatMessages.appendChild(div);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+            return div;
+        }
+
+        function highlightConversions(text) {
+            // Met en évidence les patterns "X unité = Y unité"
+            return text.replace(
+                /(\d[\d\s.,]*)\s*([a-zA-Z°²³]+)\s*(?:=|→|font|égale)\s*(\d[\d\s.,]*)\s*([a-zA-Z°²³]+)/gi,
+                '<span class="conv-highlight">$1 $2 = $3 $4</span>'
+            );
+        }
+
+        async function envoyerMessage(question) {
+            if (!question.trim()) return;
+            addMsg(question, true);
+            chatInput.value = '';
+            chatSend.disabled = true;
+            const loadingDiv = addMsg('Réflexion en cours...', false, true);
+
+            try {
+                const resp = await fetch('/api/chat', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ message: question, historique: historique }),
+                });
+                const data = await resp.json();
+                loadingDiv.remove();
+                if (resp.ok && data.reponse) {
+                    addMsg(highlightConversions(data.reponse), false);
+                    historique.push({ role: 'user', content: question });
+                    historique.push({ role: 'assistant', content: data.reponse });
+                } else {
+                    addMsg('⚠️ ' + (data.detail || 'Erreur inconnue'), false);
+                }
+            } catch (e) {
+                loadingDiv.remove();
+                addMsg('⚠️ Impossible de contacter l\'API. Vérifiez que le backend est démarré.', false);
+            }
+            chatSend.disabled = false;
+            chatInput.focus();
+        }
+
+        chatSend.addEventListener('click', () => envoyerMessage(chatInput.value));
+        chatInput.addEventListener('keydown', e => { if (e.key === 'Enter') envoyerMessage(chatInput.value); });
+        document.querySelectorAll('#suggestions button').forEach(b => {
+            b.addEventListener('click', () => envoyerMessage(b.dataset.q));
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+# Ne jamais committer les secrets
+.env
+*.env
+mistral.json
+__pycache__/
+*.pyc
+.DS_Store
