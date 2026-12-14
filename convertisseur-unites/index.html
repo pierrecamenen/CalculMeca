@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Convertisseur d'Unités Universel</title>
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --bg: #0f172a;
+            --card-bg: #1e293b;
+            --text: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --border: #334155;
+            --success: #22c55e;
+            --radius: 16px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 2rem 1rem;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 900px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        header h1 {
+            font-size: 2.2rem;
+            background: linear-gradient(135deg, #818cf8, #c084fc, #f472b6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 0.5rem;
+        }
+
+        header p {
+            color: var(--text-secondary);
+            font-size: 1rem;
+        }
+
+        .categories {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            justify-content: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .cat-btn {
+            padding: 0.6rem 1.2rem;
+            border: 1px solid var(--border);
+            background: var(--card-bg);
+            color: var(--text-secondary);
+            border-radius: 50px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.2s ease;
+        }
+
+        .cat-btn:hover {
+            border-color: var(--primary);
+            color: var(--text);
+        }
+
+        .cat-btn.active {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: white;
+        }
+
+        .converter-card {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            padding: 2rem;
+            border: 1px solid var(--border);
+            box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+        }
+
+        .converter-row {
+            display: flex;
+            align-items: flex-end;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .field {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 0.4rem;
+        }
+
+        .field label {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .field input, .field select {
+            padding: 0.9rem 1rem;
+            border: 1px solid var(--border);
+            background: var(--bg);
+            color: var(--text);
+            border-radius: 10px;
+            font-size: 1.1rem;
+            outline: none;
+            transition: border-color 0.2s;
+            width: 100%;
+        }
+
+        .field input:focus, .field select:focus {
+            border-color: var(--primary);
+        }
+
+        .swap-btn {
+            background: var(--primary);
+            border: none;
+            color: white;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+            flex-shrink: 0;
+            margin-bottom: 2px;
+        }
+
+        .swap-btn:hover {
+            background: var(--primary-dark);
+            transform: rotate(180deg);
+        }
+
+        .result-box {
+            margin-top: 1rem;
+            padding: 1.2rem;
+            background: rgba(99, 102, 241, 0.1);
+            border: 1px solid rgba(99, 102, 241, 0.3);
+            border-radius: 10px;
+            text-align: center;
+            font-size: 1.3rem;
+            min-height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .result-box .value {
+            color: #a5b4fc;
+            font-weight: 700;
+        }
+
+        .quick-conversions {
+            margin-top: 1.5rem;
+        }
+
+        .quick-conversions h3 {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            margin-bottom: 0.6rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .quick-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 0.5rem;
+        }
+
+        .quick-item {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 0.6rem 0.8rem;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+
+        .quick-item:hover {
+            border-color: var(--primary);
+            background: rgba(99, 102, 241, 0.08);
+        }
+
+        .quick-item .q-val {
+            color: #a5b4fc;
+            font-weight: 600;
+        }
+
+        footer {
+            margin-top: 2rem;
+            color: var(--text-secondary);
+            font-size: 0.8rem;
+            text-align: center;
+        }
+
+        @media (max-width: 600px) {
+            .converter-row {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .swap-btn {
+                align-self: center;
+                transform: rotate(90deg);
+            }
+            .swap-btn:hover {
+                transform: rotate(270deg);
+            }
+            header h1 {
+                font-size: 1.6rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>⚡ Convertisseur d'Unités</h1>
+            <p>Conversion instantanée entre plus de 50 unités dans 8 catégories</p>
+        </header>
+
+        <div class="categories" id="categories"></div>
+
+        <div class="converter-card">
+            <div class="converter-row">
+                <div class="field">
+                    <label>Valeur</label>
+                    <input type="number" id="inputValue" placeholder="Entrez une valeur" value="1" step="any">
+                </div>
+                <div class="field">
+                    <label>De</label>
+                    <select id="fromUnit"></select>
+                </div>
+                <button class="swap-btn" id="swapBtn" title="Inverser">⇅</button>
+                <div class="field">
+                    <label>Vers</label>
+                    <select id="toUnit"></select>
+                </div>
+            </div>
+
+            <div class="result-box" id="resultBox">
+                <span class="value" id="resultValue">—</span>
+            </div>
+
+            <div class="quick-conversions">
+                <h3>Conversions rapides</h3>
+                <div class="quick-grid" id="quickGrid"></div>
+            </div>
+        </div>
+
+        <footer>
+            Convertisseur d'unités universel — Fonctionne hors ligne — 2026
+        </footer>
+    </div>
+
+    <script>
+        // ===== Base de données des unités =====
+        const CATEGORIES = {
+            longueur: {
+                nom: "📏 Longueur",
+                base: "m",
+                unites: {
+                    mm: { nom: "Millimètre (mm)", facteur: 0.001 },
+                    cm: { nom: "Centimètre (cm)", facteur: 0.01 },
+                    m:  { nom: "Mètre (m)", facteur: 1 },
+                    km: { nom: "Kilomètre (km)", facteur: 1000 },
+                    in: { nom: "Pouce (in)", facteur: 0.0254 },
+                    ft: { nom: "Pied (ft)", facteur: 0.3048 },
+                    yd: { nom: "Yard (yd)", facteur: 0.9144 },
+                    mi: { nom: "Mile (mi)", facteur: 1609.344 },
+                }
+            },
+            masse: {
+                nom: "⚖️ Masse",
+                base: "kg",
+                unites: {
+                    mg: { nom: "Milligramme (mg)", facteur: 0.000001 },
+                    g:  { nom: "Gramme (g)", facteur: 0.001 },
+                    kg: { nom: "Kilogramme (kg)", facteur: 1 },
+                    t:  { nom: "Tonne (t)", facteur: 1000 },
+                    oz: { nom: "Once (oz)", facteur: 0.028349523125 },
+                    lb: { nom: "Livre (lb)", facteur: 0.45359237 },
+                }
+            },
+            temperature: {
+                nom: "🌡️ Température",
+                base: "c",
+                unites: {
+                    c: { nom: "Celsius (°C)", facteur: 1 },
+                    f: { nom: "Fahrenheit (°F)", facteur: 1 },
+                    k: { nom: "Kelvin (K)", facteur: 1 },
+                }
+            },
+            volume: {
+                nom: "🧪 Volume",
+                base: "l",
+                unites: {
+                    ml: { nom: "Millilitre (ml)", facteur: 0.001 },
+                    l:  { nom: "Litre (l)", facteur: 1 },
+                    m3: { nom: "Mètre cube (m³)", facteur: 1000 },
+                    gal: { nom: "Gallon US (gal)", facteur: 3.785411784 },
+                    pt: { nom: "Pinte US (pt)", facteur: 0.473176473 },
+                    floz: { nom: "Once liquide US (fl oz)", facteur: 0.0295735295625 },
+                }
+            },
+            surface: {
+                nom: "📐 Surface",
+                base: "m2",
+                unites: {
+                    cm2: { nom: "Centimètre carré (cm²)", facteur: 0.0001 },
+                    m2:  { nom: "Mètre carré (m²)", facteur: 1 },
+                    km2: { nom: "Kilomètre carré (km²)", facteur: 1000000 },
+                    ha:  { nom: "Hectare (ha)", facteur: 10000 },
+                    acre: { nom: "Acre", facteur: 4046.8564224 },
+                    ft2: { nom: "Pied carré (ft²)", facteur: 0.09290304 },
+                }
+            },
+            vitesse: {
+                nom: "🚀 Vitesse",
+                base: "mps",
+                unites: {
+                    mps:  { nom: "Mètre/seconde (m/s)", facteur: 1 },
+                    kmh:  { nom: "Kilomètre/heure (km/h)", facteur: 1/3.6 },
+                    mph:  { nom: "Mile/heure (mph)", facteur: 0.44704 },
+                    kn:   { nom: "Nœud (kn)", facteur: 0.514444444 },
+                }
+            },
+            temps: {
+                nom: "⏱️ Temps",
+                base: "s",
+                unites: {
+                    ms: { nom: "Milliseconde (ms)", facteur: 0.001 },
+                    s:  { nom: "Seconde (s)", facteur: 1 },
+                    min: { nom: "Minute (min)", facteur: 60 },
+                    h:  { nom: "Heure (h)", facteur: 3600 },
+                    j:  { nom: "Jour (j)", facteur: 86400 },
+                    sem: { nom: "Semaine", facteur: 604800 },
+                    an: { nom: "Année (365 j)", facteur: 31536000 },
+                }
+            },
+            donnees: {
+                nom: "💾 Données",
+                base: "o",
+                unites: {
+                    o:   { nom: "Octet (o)", facteur: 1 },
+                    ko:  { nom: "Kilooctet (ko)", facteur: 1000 },
+                    mo:  { nom: "Mégaoctet (Mo)", facteur: 1000000 },
+                    go:  { nom: "Gigaoctet (Go)", facteur: 1000000000 },
+                    to:  { nom: "Téraoctet (To)", facteur: 1000000000000 },
+                    kib: { nom: "Kibioctet (Kio)", facteur: 1024 },
+                    mib: { nom: "Mébioctet (Mio)", facteur: 1048576 },
+                    gib: { nom: "Gibioctet (Gio)", facteur: 1073741824 },
+                }
+            },
+            pression: {
+                nom: "🔵 Pression",
+                base: "pa",
+                unites: {
+                    pa:  { nom: "Pascal (Pa)", facteur: 1 },
+                    kpa: { nom: "Kilopascal (kPa)", facteur: 1000 },
+                    bar: { nom: "Bar", facteur: 100000 },
+                    atm: { nom: "Atmosphère (atm)", facteur: 101325 },
+                    psi: { nom: "PSI", facteur: 6894.757293168 },
+                    mmhg: { nom: "mmHg", facteur: 133.322387415 },
+                }
+            },
+            energie: {
+                nom: "🔋 Énergie",
+                base: "j",
+                unites: {
+                    j:   { nom: "Joule (J)", facteur: 1 },
+                    kj:  { nom: "Kilojoule (kJ)", facteur: 1000 },
+                    cal: { nom: "Calorie (cal)", facteur: 4.184 },
+                    kcal: { nom: "Kilocalorie (kcal)", facteur: 4184 },
+                    wh:  { nom: "Watt-heure (Wh)", facteur: 3600 },
+                    kwh: { nom: "Kilowatt-heure (kWh)", facteur: 3600000 },
+                }
+            }
+        };
+
+        // ===== Conversion spéciale température =====
+        function convertirTemperature(valeur, de, vers) {
+            let celsius;
+            if (de === 'c') celsius = valeur;
+            else if (de === 'f') celsius = (valeur - 32) * 5/9;
+            else if (de === 'k') celsius = valeur - 273.15;
+
+            if (vers === 'c') return celsius;
+            else if (vers === 'f') return celsius * 9/5 + 32;
+            else if (vers === 'k') return celsius + 273.15;
+        }
+
+        // ===== Conversion générale (linéaire) =====
+        function convertir(valeur, de, vers, categorie) {
+            if (categorie === 'temperature') {
+                return convertirTemperature(valeur, de, vers);
+            }
+            const cat = CATEGORIES[categorie];
+            const valBase = valeur * cat.unites[de].facteur;
+            return valBase / cat.unites[vers].facteur;
+        }
+
+        // ===== Formatage du résultat =====
+        function formater(nombre) {
+            if (!isFinite(nombre)) return '—';
+            const abs = Math.abs(nombre);
+            if (abs !== 0 && (abs >= 1e15 || abs < 1e-10)) {
+                return nombre.toExponential(6);
+            }
+            // Arrondi intelligent
+            if (abs >= 1000) return nombre.toLocaleString('fr-FR', { maximumFractionDigits: 2 });
+            if (abs >= 1) return nombre.toLocaleString('fr-FR', { maximumFractionDigits: 6 });
+            return nombre.toLocaleString('fr-FR', { maximumFractionDigits: 10 });
+        }
+
+        // ===== État courant =====
+        let categorieCourante = 'longueur';
+
+        // ===== Éléments DOM =====
+        const categoriesEl = document.getElementById('categories');
+        const fromUnitEl = document.getElementById('fromUnit');
+        const toUnitEl = document.getElementById('toUnit');
+        const inputValueEl = document.getElementById('inputValue');
+        const resultValueEl = document.getElementById('resultValue');
+        const swapBtn = document.getElementById('swapBtn');
+        const quickGrid = document.getElementById('quickGrid');
+
+        // ===== Rendu des catégories =====
+        function renderCategories() {
+            categoriesEl.innerHTML = '';
+            for (const [key, cat] of Object.entries(CATEGORIES)) {
+                const btn = document.createElement('button');
+                btn.className = 'cat-btn' + (key === categorieCourante ? ' active' : '');
+                btn.textContent = cat.nom;
+                btn.onclick = () => {
+                    categorieCourante = key;
+                    renderCategories();
+                    renderUnites();
+                    calculer();
+                };
+                categoriesEl.appendChild(btn);
+            }
+        }
+
+        // ===== Rendu des sélecteurs d'unités =====
+        function renderUnites() {
+            const cat = CATEGORIES[categorieCourante];
+            const keys = Object.keys(cat.unites);
+            const fromVal = fromUnitEl.value || keys[0];
+            const toVal = toUnitEl.value && keys.includes(toUnitEl.value) ? toUnitEl.value : keys[1] || keys[0];
+
+            fromUnitEl.innerHTML = '';
+            toUnitEl.innerHTML = '';
+            for (const [key, u] of Object.entries(cat.unites)) {
+                const opt1 = document.createElement('option');
+                opt1.value = key;
+                opt1.textContent = u.nom;
+                fromUnitEl.appendChild(opt1);
+
+                const opt2 = document.createElement('option');
+                opt2.value = key;
+                opt2.textContent = u.nom;
+                toUnitEl.appendChild(opt2);
+            }
+            fromUnitEl.value = keys.includes(fromVal) ? fromVal : keys[0];
+            toUnitEl.value = toVal;
+            if (toUnitEl.value === fromUnitEl.value && keys.length > 1) {
+                toUnitEl.value = keys.find(k => k !== fromUnitEl.value);
+            }
+        }
+
+        // ===== Calcul =====
+        function calculer() {
+            const valeur = parseFloat(inputValueEl.value);
+            if (isNaN(valeur)) {
+                resultValueEl.textContent = 'Veuillez entrer une valeur valide';
+                return;
+            }
+            const resultat = convertir(valeur, fromUnitEl.value, toUnitEl.value, categorieCourante);
+            const toNom = CATEGORIES[categorieCourante].unites[toUnitEl.value].nom;
+            resultValueEl.textContent = `${formater(resultat)} ${toNom.split('(')[1]?.replace(')', '') || ''}`;
+            renderQuick();
+        }
+
+        // ===== Conversions rapides =====
+        function renderQuick() {
+            const valeur = parseFloat(inputValueEl.value);
+            if (isNaN(valeur)) { quickGrid.innerHTML = ''; return; }
+            const cat = CATEGORIES[categorieCourante];
+            quickGrid.innerHTML = '';
+            for (const [key, u] of Object.entries(cat.unites)) {
+                if (key === fromUnitEl.value) continue;
+                const res = convertir(valeur, fromUnitEl.value, key, categorieCourante);
+                const div = document.createElement('div');
+                div.className = 'quick-item';
+                div.innerHTML = `${formater(valeur)} ${fromUnitEl.value} = <span class="q-val">${formater(res)} ${key}</span>`;
+                div.onclick = () => {
+                    toUnitEl.value = key;
+                    calculer();
+                };
+                quickGrid.appendChild(div);
+            }
+        }
+
+        // ===== Événements =====
+        inputValueEl.addEventListener('input', calculer);
+        fromUnitEl.addEventListener('change', calculer);
+        toUnitEl.addEventListener('change', calculer);
+        swapBtn.addEventListener('click', () => {
+            const tmp = fromUnitEl.value;
+            fromUnitEl.value = toUnitEl.value;
+            toUnitEl.value = tmp;
+            calculer();
+        });
+
+        // ===== Initialisation =====
+        renderCategories();
+        renderUnites();
+        calculer();
+    </script>
+</body>
+</html>
